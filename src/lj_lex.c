@@ -397,6 +397,31 @@ static LexToken lex_scan(LexState *ls, TValue *tv)
       while (!lex_iseol(ls) && ls->c != LEX_EOF)
 	lex_next(ls);
       continue;
+    case '/':
+      lex_next(ls);
+      if (ls->c == '/') {
+        do { lex_next(ls); } while (!lex_iseol(ls) && ls->c != LEX_EOF);
+        continue;
+      }
+      if (ls->c == '*') {
+        lex_next(ls);
+        for (;;) {
+          if (ls->c == LEX_EOF)
+            lj_lex_error(ls, TK_eof, LJ_ERR_XLCOM);
+          if (lex_iseol(ls)) {
+            lex_newline(ls);
+          } else if (ls->c == '*') {
+            if (lex_next(ls) == '/') {
+              lex_next(ls);
+              break;
+            }
+          } else {
+            lex_next(ls);
+          }
+        }
+        continue;
+      }
+      return '/';
     case '[': {
       int sep = lex_skipeq(ls);
       if (sep >= 0) {
