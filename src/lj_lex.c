@@ -26,6 +26,9 @@
 #include "lj_char.h"
 #include "lj_strscan.h"
 #include "lj_strfmt.h"
+#if LJ_TARGET_WINDOWS
+#include <windows.h>
+#endif
 
 /* Lua lexer token names. */
 static const char *const tokennames[] = {
@@ -397,6 +400,13 @@ static LexToken lex_scan(LexState *ls, TValue *tv)
       while (!lex_iseol(ls) && ls->c != LEX_EOF)
 	lex_next(ls);
       continue;
+#if LJ_TARGET_WINDOWS
+    case '/':
+      lex_next(ls);
+      if (ls->c == '*' || ls->c == '/')
+        OutputDebugStringA("[bcd-luajit] C-style comment token");
+      return '/';
+#endif
     case '[': {
       int sep = lex_skipeq(ls);
       if (sep >= 0) {
